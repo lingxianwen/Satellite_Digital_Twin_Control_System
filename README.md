@@ -2,8 +2,7 @@
 
 > 在线静态演示地址：<https://lingxianwen.github.io/Satellite_Digital_Twin_Control_System/>
 >
-> - 默认进入 **GitHub Pages 在线演示模式**（免后端）：登录页点击「一键进入在线演示」或输入任意账号即可体验三维视景、模型内部透视、6 自由度机械臂、点火特效、双星 C-W 抵近演练与星载对拍相机。
-> - 完整功能（真实 H2 持久读写、Docker/WSL 容器终端、Grafana 实时看板、AI助手小星在线调用）需在本地启动 `backend/` 后端服务。
+> - 默认托管为 **GitHub Pages 静态前端版**（GitHub Pages 无法直接运行 Spring Boot 与数据库进程，因此前端使用浏览器内仿真数据与独立 `root` 登录态）；完整功能（真实 H2 持久读写、Docker/WSL 容器终端、Grafana 实时看板、AI助手小星在线调用）需在本地或云服务器启动 `backend/` 后端服务。
 
 ## 目录结构
 

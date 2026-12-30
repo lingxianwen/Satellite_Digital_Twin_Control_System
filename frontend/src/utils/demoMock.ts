@@ -288,14 +288,15 @@ export async function demoFetch(rawUrl: string, options: RequestInit = {}): Prom
   // Auth & Accounts
   if (path === '/api/auth/session') {
     const saved = readStore<{ username: string; role: PlatformRole } | null>(DEMO_SESSION_KEY, () => null)
-    return saved ? jsonResp(saved) : jsonResp({ message: '未登录演示会话' }, 401)
+    return saved ? jsonResp(saved) : jsonResp({ message: '登录未通过或已过期。' }, 401)
   }
   if (path === '/api/auth/login' && method === 'POST') {
-    const name = String(body.username || 'demo').trim() || 'demo'
-    const role: PlatformRole = ['admin', 'scene_operator', 'commander', 'viewer'].includes(name)
-      ? (name as PlatformRole)
-      : 'admin'
-    const session = { username: name, role }
+    const name = String(body.username || '').trim()
+    const pwd = String(body.password || '')
+    if (name !== 'root' || pwd !== 'root123456') {
+      return jsonResp({ message: '登录未通过或已过期。' }, 401)
+    }
+    const session: { username: string; role: PlatformRole } = { username: 'root', role: 'admin' }
     writeStore(DEMO_SESSION_KEY, session)
     return jsonResp(session)
   }
@@ -306,13 +307,13 @@ export async function demoFetch(rawUrl: string, options: RequestInit = {}): Prom
   if (path === '/api/auth/accounts') {
     if (method === 'GET') {
       return jsonResp([
-        { username: 'admin', role: 'admin', createdAt: '2026-12-01 09:00:00' },
+        { username: 'root', role: 'admin', createdAt: '2026-12-01 09:00:00' },
         { username: 'scene_operator', role: 'scene_operator', createdAt: '2026-12-01 09:00:00' },
         { username: 'commander', role: 'commander', createdAt: '2026-12-01 09:00:00' },
         { username: 'viewer', role: 'viewer', createdAt: '2026-12-01 09:00:00' },
       ])
     }
-    return jsonResp({ message: '在线演示模式为只读账号列表，请在本地后端版管理账号。' }, 403)
+    return jsonResp({ message: '当前静态部署模式不支持修改账号，请在本地后端版管理账号。' }, 403)
   }
 
   // Telemetry meta & local simulation

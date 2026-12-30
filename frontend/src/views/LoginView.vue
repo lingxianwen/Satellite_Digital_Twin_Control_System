@@ -110,15 +110,9 @@
             <span class="role-hint">多角色分级鉴权</span>
           </div>
 
-          <p v-if="isDemoMode" class="demo-banner" role="note">
-            🌐 GitHub Pages 在线演示模式（免后端 · 任意账号或点击下方按钮即可体验 3D 视景、内部透视、机械臂与双星抵近）
-          </p>
           <button type="submit" class="submit-btn" :disabled="loggingIn">
             <span v-if="loggingIn" class="btn-spinner" aria-hidden="true"></span>
             <span>{{ loggingIn ? '正在验证身份…' : '登录系统' }}</span>
-          </button>
-          <button v-if="isDemoMode" type="button" class="demo-enter-btn" :disabled="loggingIn" @click="enterDemo">
-            一键进入在线演示
           </button>
 
           <p v-if="errorMsg" class="error-banner" role="alert">{{ errorMsg }}</p>
@@ -155,7 +149,6 @@
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { login } from '../utils/platformApi'
-import { isDemoMode } from '../utils/assetUrl'
 import LoginHeroStage from '../components/LoginHeroStage.vue'
 
 const REMEMBER_KEY = 'satellite_remembered_username'
@@ -180,13 +173,6 @@ onMounted(() => {
     // Ignore storage restriction
   }
 })
-
-async function enterDemo() {
-  if (loggingIn.value) return
-  username.value = 'admin'
-  password.value = 'demo'
-  await handleLogin()
-}
 
 async function handleLogin() {
   if (loggingIn.value) return
@@ -556,34 +542,6 @@ async function handleLogin() {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
-}
-
-.demo-banner {
-  margin: 0;
-  padding: 8px 10px;
-  border-radius: 6px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: #bae6fd;
-  background: rgba(14, 116, 144, 0.25);
-  border: 1px solid rgba(56, 189, 248, 0.45);
-}
-
-.demo-enter-btn {
-  width: 100%;
-  padding: 10px 14px;
-  border-radius: 8px;
-  border: 1px solid rgba(56, 189, 248, 0.65);
-  background: rgba(14, 74, 110, 0.48);
-  color: #e0f2fe;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.demo-enter-btn:hover {
-  background: rgba(14, 116, 144, 0.62);
 }
 
 .error-banner {
