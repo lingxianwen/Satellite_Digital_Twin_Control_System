@@ -1,0 +1,60 @@
+Manifest-Version: 1.0
+Main-Class: org.example.satellite.SatelliteApplication
+Class-Path: spring-amqp-3.0.4.jar spring-websocket-6.0.9.jar spring-boot
+ -starter-web-3.1.0.jar jackson-annotations-2.15.0.jar kotlin-stdlib-com
+ mon-1.8.21.jar netty-transport-4.1.92.Final.jar spring-boot-autoconfigu
+ re-3.1.0.jar netty-resolver-dns-native-macos-4.1.92.Final-osx-x86_64.ja
+ r snakeyaml-1.33.jar influxdb-client-core-6.10.0.jar netty-codec-redis-
+ 4.1.92.Final.jar swagger-core-jakarta-2.2.8.jar jakarta.activation-api-
+ 2.1.2.jar spring-boot-starter-3.1.0.jar netty-codec-http-4.1.92.Final.j
+ ar netty-resolver-dns-4.1.92.Final.jar jakarta.annotation-api-2.1.1.jar
+  netty-resolver-dns-classes-macos-4.1.92.Final.jar springdoc-openapi-st
+ arter-common-2.0.4.jar log4j-to-slf4j-2.20.0.jar spring-jdbc-6.0.9.jar 
+ netty-transport-native-epoll-4.1.92.Final-linux-aarch_64.jar netty-hand
+ ler-4.1.92.Final.jar influxdb-client-java-6.10.0.jar slf4j-api-2.0.7.ja
+ r spring-boot-starter-jdbc-3.1.0.jar spring-rabbit-3.0.4.jar amqp-clien
+ t-5.17.0.jar netty-transport-sctp-4.1.92.Final.jar swagger-annotations-
+ jakarta-2.2.8.jar netty-codec-dns-4.1.92.Final.jar netty-codec-smtp-4.1
+ .92.Final.jar webjars-locator-core-0.52.jar kotlin-stdlib-jdk8-1.8.21.j
+ ar netty-transport-classes-kqueue-4.1.92.Final.jar netty-all-4.1.92.Fin
+ al.jar mybatis-plus-extension-3.5.3.1.jar mybatis-spring-2.0.7.jar swag
+ ger-ui-4.18.1.jar converter-gson-2.9.0.jar netty-resolver-4.1.92.Final.
+ jar netty-transport-native-epoll-4.1.92.Final-linux-x86_64.jar spring-w
+ ebmvc-6.0.9.jar spring-tx-6.0.9.jar tomcat-embed-el-10.1.8.jar tomcat-e
+ mbed-websocket-10.1.8.jar mybatis-plus-annotation-3.5.3.1.jar netty-buf
+ fer-4.1.92.Final.jar netty-handler-proxy-4.1.92.Final.jar netty-common-
+ 4.1.92.Final.jar spring-boot-starter-websocket-3.1.0.jar spring-context
+ -6.0.9.jar spring-boot-starter-json-3.1.0.jar jul-to-slf4j-2.0.7.jar ne
+ tty-codec-haproxy-4.1.92.Final.jar knife4j-core-4.3.0.jar okhttp-4.10.0
+ .jar jackson-dataformat-yaml-2.15.0.jar jsqlparser-4.4.jar okio-jvm-3.4
+ .0.jar netty-transport-udt-4.1.92.Final.jar influxdb-client-utils-6.10.
+ 0.jar netty-transport-classes-epoll-4.1.92.Final.jar annotations-13.0.j
+ ar gson-2.10.1.jar mysql-connector-j-8.0.32.jar netty-codec-mqtt-4.1.92
+ .Final.jar mybatis-plus-boot-starter-3.5.3.1.jar netty-codec-stomp-4.1.
+ 92.Final.jar spring-messaging-6.0.9.jar netty-codec-socks-4.1.92.Final.
+ jar spring-retry-2.0.1.jar HikariCP-5.0.1.jar lombok-1.18.26.jar log4j-
+ api-2.20.0.jar commons-csv-1.10.0.jar jsr305-3.0.2.jar logback-classic-
+ 1.4.7.jar jackson-module-parameter-names-2.15.0.jar spring-boot-starter
+ -logging-3.1.0.jar spring-jcl-6.0.9.jar rxjava-3.1.6.jar adapter-rxjava
+ 3-2.9.0.jar springdoc-openapi-starter-webmvc-ui-2.0.4.jar netty-codec-x
+ ml-4.1.92.Final.jar netty-resolver-dns-native-macos-4.1.92.Final-osx-aa
+ rch_64.jar spring-core-6.0.9.jar logback-core-1.4.7.jar spring-expressi
+ on-6.0.9.jar netty-transport-native-kqueue-4.1.92.Final-osx-aarch_64.ja
+ r spring-boot-3.1.0.jar tomcat-embed-core-10.1.8.jar knife4j-openapi3-j
+ akarta-spring-boot-starter-4.3.0.jar mybatis-plus-3.5.3.1.jar reactive-
+ streams-1.0.4.jar jackson-databind-2.15.0.jar jackson-datatype-jdk8-2.1
+ 5.0.jar mybatis-plus-core-3.5.3.1.jar knife4j-openapi3-ui-4.3.0.jar net
+ ty-codec-memcache-4.1.92.Final.jar jakarta.xml.bind-api-4.0.0.jar kotli
+ n-stdlib-jdk7-1.8.21.jar logging-interceptor-4.10.0.jar jackson-core-2.
+ 15.0.jar netty-codec-http2-4.1.92.Final.jar springdoc-openapi-starter-w
+ ebmvc-api-2.0.4.jar okio-3.4.0.jar jakarta.validation-api-3.0.2.jar spr
+ ing-web-6.0.9.jar jackson-datatype-jsr310-2.15.0.jar micrometer-commons
+ -1.11.0.jar retrofit-2.9.0.jar netty-transport-native-unix-common-4.1.9
+ 2.Final.jar kotlin-stdlib-1.8.21.jar mybatis-3.5.10.jar netty-handler-s
+ sl-ocsp-4.1.92.Final.jar swagger-models-jakarta-2.2.8.jar spring-boot-s
+ tarter-tomcat-3.1.0.jar netty-transport-rxtx-4.1.92.Final.jar commons-l
+ ang3-3.12.0.jar netty-codec-4.1.92.Final.jar classgraph-4.8.149.jar spr
+ ing-aop-6.0.9.jar micrometer-observation-1.11.0.jar netty-transport-nat
+ ive-kqueue-4.1.92.Final-osx-x86_64.jar spring-beans-6.0.9.jar spring-bo
+ ot-starter-amqp-3.1.0.jar converter-scalars-2.9.0.jar
+

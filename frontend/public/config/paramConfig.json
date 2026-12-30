@@ -1,0 +1,216 @@
+{
+  "_说明": "此文件控制 Missiontest.vue 页面中所有面板显示的参数代号(paramCode)。修改后刷新页面即可生效，无需重新编译。",
+
+  "detailPanel": {
+    "_说明": "右侧「卫星详情」面板显示的参数列表",
+    "params": [
+      "TMEZD01002",
+      "TMEZD01003",
+      "TMEZD01004",
+      "TMEZD01005"
+    ]
+  },
+
+  "gnssOrbitPanel": {
+    "_说明": "UI1 右下角「GNSS定轨状态」面板显示的参数列表（01B1-GNSS定轨位置与速度）",
+    "params": [
+      "TMEGNC1003",
+      "TMEGNC1004",
+      "TMEGNC1005",
+      "TMEGNC1006",
+      "TMEGNC1007",
+      "TMEGNC1008"
+    ]
+  },
+
+  "lineChart": {
+    "_说明": "UI2 遥测视图中的折线图（双线）",
+    "param1": "TMEZD01247",
+    "param2": "TMEZD01093",
+    "yAxisMin": 0,
+    "yAxisMax": 1,
+    "yAxisName": "工程值"
+  },
+
+  "ui1LineChart": {
+    "_说明": "UI1 主视图左下角「数据吞吐量监测」折线图（单线，纵坐标自动适配实际数据范围）",
+    "param": "TMEZD01140",
+    "unit": "工程值",
+    "maxValue": null,
+    "minValue": 0
+  },
+
+  "temperatureGauges": {
+    "_说明": "UI2 遥测视图中的三个温度表盘",
+    "gauge1": "TMEZD01088",
+    "gauge2": "TMEZD01071",
+    "gauge3": "TMEZD01085",
+    "minValue": 0,
+    "maxValue": 100
+  },
+
+  "temperatureAlarms": {
+    "min": 0,
+    "max": 40
+  },
+
+  "satelliteViewPanel": {
+    "_说明": "UI2 遥测视图中「卫星视角」面板的参数",
+    "params": [
+      "TMEZD01102",
+      "TMEZD01103"
+    ],
+    "minValue": 0,
+    "maxValue": 100
+  },
+
+  "propulsionSystem": {
+    "_说明": "UI2 遥测视图中「推进系统」面板的参数",
+    "propellantCapacity": "TMEZD01077",
+    "pressure": [
+      "TMEGNC1076",
+      "TMEGNC1077",
+      "TMEGNC1078"
+    ],
+    "propellantTemperature": "TMEZD01076",
+    "minValue": 0,
+    "maxValue": 100
+  },
+
+  "attitudeParams": {
+    "_说明": "UI2 遥测视图中「姿态参数」面板 - 使用四元数(TMEGNC2049-TMEGNC2052)驱动模型朝向，并转换为欧拉角显示。q0=标量(w), q1=x, q2=y, q3=z",
+    "quaternion": {
+      "q0": "TMEGNC2049",
+      "q1": "TMEGNC2050",
+      "q2": "TMEGNC2051",
+      "q3": "TMEGNC2052"
+    },
+    "minValue": -180,
+    "maxValue": 180
+  },
+
+  "orbitParams": {
+    "_说明": "UI2 遥测视图中「轨道参数监测」面板的显示参数，以及驱动卫星运动的轨道位置/速度参数",
+    "primarySource": "01B2-J2000轨道状态",
+    "primaryPosition": ["TMEGNC1003", "TMEGNC1004", "TMEGNC1005"],
+    "primaryVelocity": ["TMEGNC1006", "TMEGNC1007", "TMEGNC1008"],
+
+    "fallbackSource": "01B1-GNSS定轨状态",
+    "fallbackPosition": ["TMEGNC2075", "TMEGNC2076", "TMEGNC2077"],
+    "fallbackVelocity": ["TMEGNC2078", "TMEGNC2079", "TMEGNC2080"],
+
+    "predictionSource": "01B1-目标星轨道预报状态",
+    "predictionPosition": ["TMEGNC1009", "TMEGNC1010", "TMEGNC1011"],
+    "predictionVelocity": ["TMEGNC1012", "TMEGNC1013", "TMEGNC1014"],
+
+    "params": [
+      "TMEGNC2053", "TMEGNC2054", "TMEGNC2055"
+    ]
+  },
+
+  "positionParams": {
+    "_说明": "驱动 Cesium 卫星模型运动的 J2000 位置参数",
+    "source": "01B1-GNSS定轨状态",
+    "x": "TMEGNC1003",
+    "y": "TMEGNC1004",
+    "z": "TMEGNC1005",
+
+    "fallbackSource": "01B2-J2000轨道状态",
+    "fallbackX": "TMEGNC2075",
+    "fallbackY": "TMEGNC2076",
+    "fallbackZ": "TMEGNC2077",
+
+    "predictionSource": "01B1-目标星轨道预报状态",
+    "predictionX": "TMEGNC1009",
+    "predictionY": "TMEGNC1010",
+    "predictionZ": "TMEGNC1011"
+  },
+
+  "visualAngleParams": {
+    "_说明": "相机角度信息显示参数（非轨道参数）",
+    "title": "相机角度信息",
+    "params": [
+      "TMEGNC1022",
+      "TMEGNC1028",
+      "TMEGNC1034"
+    ],
+    "minValue": 0,
+    "maxValue": 360,
+    "unit": "°"
+  },
+
+  "additionalPreloadParams": {
+    "_说明": "额外需要预加载的参数列表",
+    "params": [
+      "TMEZD01140"
+    ]
+  },
+
+  "paramRanges": {
+    "_说明": "各类参数的范围与单位定义，用于进度条百分比计算和单位显示",
+
+    "lineChartParams": {
+      "description": "UI2折线图参数范围",
+      "params": ["TMEZD01247", "TMEZD01093"],
+      "min": 0,
+      "max": 1,
+      "unit": ""
+    },
+
+    "engineeringValueParams": {
+      "description": "工程值类型参数",
+      "params": [
+        "TMEZD01140", "TMEZD01002", "TMEZD01003", "TMEZD01004", "TMEZD01005",
+        "TMEZD01088", "TMEZD01071", "TMEZD01085",
+        "TMEZD01102", "TMEZD01103",
+        "TMEZD01077", "TMEZD01076",
+        "TMEGNC1076", "TMEGNC1077", "TMEGNC1078"
+      ],
+      "min": 0,
+      "max": 100,
+      "unit": ""
+    },
+
+    "orbitPositionParams": {
+      "description": "轨道位置参数",
+      "params": [
+        "TMEGNC2075", "TMEGNC2076", "TMEGNC2077",
+        "TMEGNC1003", "TMEGNC1004", "TMEGNC1005",
+        "TMEGNC1009", "TMEGNC1010", "TMEGNC1011"
+      ],
+      "unit": "m"
+    },
+
+    "orbitVelocityParams": {
+      "description": "轨道速度参数",
+      "params": [
+        "TMEGNC2078", "TMEGNC2079", "TMEGNC2080",
+        "TMEGNC1006", "TMEGNC1007", "TMEGNC1008",
+        "TMEGNC1012", "TMEGNC1013", "TMEGNC1014"
+      ],
+      "unit": "m/s"
+    },
+
+    "angleParams": {
+      "description": "角度类型参数",
+      "params": [
+        "TMEGNC1022", "TMEGNC1028", "TMEGNC1034",
+        "TMEGNC2053", "TMEGNC2054", "TMEGNC2055",
+        "TMEGNC2056"
+      ],
+      "min": -180,
+      "max": 360,
+      "unit": "°"
+    },
+
+    "quaternionParams": {
+      "description": "四元数姿态参数（归一化值，范围约-1到1）",
+      "params": [
+        "TMEGNC2049", "TMEGNC2050", "TMEGNC2051", "TMEGNC2052"
+      ],
+      "min": -1,
+      "max": 1,
+      "unit": ""
+    }
+  }
+}

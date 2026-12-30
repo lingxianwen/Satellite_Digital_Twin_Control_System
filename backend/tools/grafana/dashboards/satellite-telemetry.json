@@ -1,0 +1,577 @@
+{
+  "uid": "satellite-telemetry",
+  "title": "卫星姿态遥测、依赖查询与自动化判读看板",
+  "editable": false,
+  "schemaVersion": 39,
+  "timezone": "browser",
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m"
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "custom",
+        "name": "satellite",
+        "label": "本地遥测卫星",
+        "query": "LOCAL-01,LOCAL-02,LOCAL-03,LOCAL-04",
+        "current": {
+          "text": "LOCAL-01",
+          "value": "LOCAL-01"
+        },
+        "options": [
+          { "text": "LOCAL-01", "value": "LOCAL-01", "selected": true },
+          { "text": "LOCAL-02", "value": "LOCAL-02", "selected": false },
+          { "text": "LOCAL-03", "value": "LOCAL-03", "selected": false },
+          { "text": "LOCAL-04", "value": "LOCAL-04", "selected": false }
+        ]
+      },
+      {
+        "type": "custom",
+        "name": "param",
+        "label": "依赖查询与自动判读目标",
+        "query": "偏航姿态链(ATT_YAW) : ATT_YAW,母线电源链(TMEZD01002) : TMEZD01002,载荷热控链(TMEZD01085) : TMEZD01085,推进压力链(TMEGNC1076) : TMEGNC1076,星间通信链(LINK_RSSI) : LINK_RSSI",
+        "current": {
+          "text": "偏航姿态链(ATT_YAW)",
+          "value": "ATT_YAW"
+        },
+        "options": [
+          { "text": "偏航姿态链(ATT_YAW)", "value": "ATT_YAW", "selected": true },
+          { "text": "母线电源链(TMEZD01002)", "value": "TMEZD01002", "selected": false },
+          { "text": "载荷热控链(TMEZD01085)", "value": "TMEZD01085", "selected": false },
+          { "text": "推进压力链(TMEGNC1076)", "value": "TMEGNC1076", "selected": false },
+          { "text": "星间通信链(LINK_RSSI)", "value": "LINK_RSSI", "selected": false }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 100,
+      "type": "row",
+      "title": "一、卫星姿态与推进系统专题监测",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }
+    },
+    {
+      "id": 101,
+      "title": "三轴姿态欧拉角（Roll / Pitch / Yaw）",
+      "type": "timeseries",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 1 },
+      "fieldConfig": {
+        "defaults": { "unit": "degree", "custom": { "lineWidth": 2, "showPoints": "never", "lineInterpolation": "smooth" } },
+        "overrides": []
+      },
+      "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "timeseries", "root_selector": "",
+          "url": "/api/telemetry/grafana/series?satellite=${satellite}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "time", "text": "时间", "type": "timestamp" },
+            { "selector": "roll", "text": "滚转角 Roll", "type": "number" },
+            { "selector": "pitch", "text": "俯仰角 Pitch", "type": "number" },
+            { "selector": "yaw", "text": "偏航角 Yaw", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "title": "姿态四元数（qW / qX / qY / qZ）",
+      "type": "timeseries",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 },
+      "fieldConfig": {
+        "defaults": { "custom": { "lineWidth": 2, "showPoints": "never", "lineInterpolation": "smooth" } },
+        "overrides": []
+      },
+      "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "timeseries", "root_selector": "",
+          "url": "/api/telemetry/grafana/series?satellite=${satellite}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "time", "text": "时间", "type": "timestamp" },
+            { "selector": "qW", "text": "四元数 W", "type": "number" },
+            { "selector": "qX", "text": "四元数 X", "type": "number" },
+            { "selector": "qY", "text": "四元数 Y", "type": "number" },
+            { "selector": "qZ", "text": "四元数 Z", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "title": "推进系统三路压力（MPa）",
+      "type": "timeseries",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 9 },
+      "fieldConfig": {
+        "defaults": { "unit": "pressurembar", "custom": { "lineWidth": 2, "showPoints": "never", "lineInterpolation": "smooth" } },
+        "overrides": [
+          { "matcher": { "id": "byRegexp", "options": "压力.*" }, "properties": [{ "id": "unit", "value": "MPa" }] }
+        ]
+      },
+      "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "timeseries", "root_selector": "",
+          "url": "/api/telemetry/grafana/series?satellite=${satellite}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "time", "text": "时间", "type": "timestamp" },
+            { "selector": "pressure1", "text": "压力 1 (MPa)", "type": "number" },
+            { "selector": "pressure2", "text": "压力 2 (MPa)", "type": "number" },
+            { "selector": "pressure3", "text": "压力 3 (MPa)", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "title": "三轴姿态角速度与推进剂余量",
+      "type": "timeseries",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 9 },
+      "fieldConfig": {
+        "defaults": { "custom": { "lineWidth": 2, "showPoints": "never", "lineInterpolation": "smooth" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "推进剂余量 (%)" }, "properties": [{ "id": "custom.axisPlacement", "value": "right" }, { "id": "unit", "value": "percent" }] }
+        ]
+      },
+      "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "timeseries", "root_selector": "",
+          "url": "/api/telemetry/grafana/series?satellite=${satellite}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "time", "text": "时间", "type": "timestamp" },
+            { "selector": "omegaRoll", "text": "滚转角速度 (°/s)", "type": "number" },
+            { "selector": "omegaPitch", "text": "俯仰角速度 (°/s)", "type": "number" },
+            { "selector": "omegaYaw", "text": "偏航角速度 (°/s)", "type": "number" },
+            { "selector": "propellant", "text": "推进剂余量 (%)", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 200,
+      "type": "row",
+      "title": "二、遥测依赖关联查询与自动化判读（随顶部「目标参数」自动联动）",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 17 }
+    },
+    {
+      "id": 201,
+      "title": "自动判读健康评分",
+      "type": "stat",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 18 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "orange", "value": 70 }, { "color": "green", "value": 85 }] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/^overallScore$/" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "table", "root_selector": "",
+          "url": "/api/telemetry/grafana/summary?satellite=${satellite}&param=${param}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "overallScore", "text": "overallScore", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 202,
+      "title": "自动判读状态",
+      "type": "stat",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 18 },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "健康": { "color": "green" }, "注意": { "color": "orange" }, "告警": { "color": "red" } } }
+          ]
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/^overallStatus$/" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "table", "root_selector": "",
+          "url": "/api/telemetry/grafana/summary?satellite=${satellite}&param=${param}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "overallStatus", "text": "overallStatus", "type": "string" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 203,
+      "title": "注意 / 越限测点数",
+      "type": "stat",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 18 },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 1 }, { "color": "red", "value": 2 }] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/^warningCount$/" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "table", "root_selector": "",
+          "url": "/api/telemetry/grafana/summary?satellite=${satellite}&param=${param}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "warningCount", "text": "warningCount", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 204,
+      "title": "关联依赖测点数",
+      "type": "stat",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 18 },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "fixed", "fixedColor": "blue" } },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/^dependencyCount$/" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "table", "root_selector": "",
+          "url": "/api/telemetry/grafana/summary?satellite=${satellite}&param=${param}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "dependencyCount", "text": "dependencyCount", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 205,
+      "title": "依赖链归一化包络联动趋势（${param} · ±100% 为标称包络红线）",
+      "type": "timeseries",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 22 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": { "lineWidth": 2, "showPoints": "never", "lineInterpolation": "smooth", "thresholdsStyle": { "mode": "line" } },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 85 }, { "color": "red", "value": 100 }] }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "timeseries", "root_selector": "",
+          "url": "/api/telemetry/grafana/dependencies?satellite=${satellite}&param=${param}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "time", "text": "时间", "type": "timestamp" },
+            { "selector": "targetEnv", "text": "目标主参数包络(%)", "type": "number" },
+            { "selector": "dep1Env", "text": "关联依赖1包络(%)", "type": "number" },
+            { "selector": "dep2Env", "text": "关联依赖2包络(%)", "type": "number" },
+            { "selector": "dep3Env", "text": "关联依赖3包络(%)", "type": "number" },
+            { "selector": "dep4Env", "text": "关联依赖4包络(%)", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 206,
+      "title": "自动化判读结论与上下游根因追踪表（目标：${param}）",
+      "type": "table",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 30 },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "判读状态" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-background" } },
+              {
+                "id": "mappings",
+                "value": [
+                  { "type": "value", "options": { "正常": { "color": "green" }, "注意": { "color": "orange" }, "告警": { "color": "red" } } }
+                ]
+              }
+            ]
+          },
+          { "matcher": { "id": "byName", "options": "自动化判读说明" }, "properties": [{ "id": "custom.width", "value": 360 }] },
+          { "matcher": { "id": "byName", "options": "处置建议" }, "properties": [{ "id": "custom.width", "value": 240 }] }
+        ]
+      },
+      "options": { "showHeader": true },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "table", "root_selector": "",
+          "url": "/api/telemetry/grafana/interpretation?satellite=${satellite}&param=${param}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "relation", "text": "依赖角色", "type": "string" },
+            { "selector": "paramCode", "text": "参数代号", "type": "string" },
+            { "selector": "paramName", "text": "参数名称", "type": "string" },
+            { "selector": "latestValue", "text": "最新值", "type": "number" },
+            { "selector": "unit", "text": "单位", "type": "string" },
+            { "selector": "nominalRange", "text": "标称包络", "type": "string" },
+            { "selector": "status", "text": "判读状态", "type": "string" },
+            { "selector": "score", "text": "健康分", "type": "number" },
+            { "selector": "diagnosis", "text": "自动化判读说明", "type": "string" },
+            { "selector": "suggestion", "text": "处置建议", "type": "string" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 300,
+      "type": "row",
+      "title": "三、供配电、热控、链路与全量工程值明细",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 40 }
+    },
+    {
+      "id": 1,
+      "title": "母线电压",
+      "type": "timeseries",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 41 },
+      "fieldConfig": { "defaults": { "unit": "volt", "custom": { "lineWidth": 2, "showPoints": "never" } }, "overrides": [] },
+      "options": { "legend": { "showLegend": false }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "timeseries", "root_selector": "",
+          "url": "/api/telemetry/grafana/series?satellite=${satellite}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "time", "text": "时间", "type": "timestamp" },
+            { "selector": "busVoltage", "text": "母线电压", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "关键测点温度",
+      "type": "timeseries",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 41 },
+      "fieldConfig": { "defaults": { "unit": "celsius", "custom": { "lineWidth": 2, "showPoints": "never" } }, "overrides": [] },
+      "options": { "legend": { "showLegend": true }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "timeseries", "root_selector": "",
+          "url": "/api/telemetry/grafana/series?satellite=${satellite}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "time", "text": "时间", "type": "timestamp" },
+            { "selector": "electronicsTemperature", "text": "综电温度", "type": "number" },
+            { "selector": "batteryTemperature", "text": "电池温度", "type": "number" },
+            { "selector": "payloadTemperature", "text": "载荷温度", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "处理器负载",
+      "type": "timeseries",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 49 },
+      "fieldConfig": { "defaults": { "unit": "percent", "custom": { "lineWidth": 2, "showPoints": "never" } }, "overrides": [] },
+      "options": { "legend": { "showLegend": false }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "timeseries", "root_selector": "",
+          "url": "/api/telemetry/grafana/series?satellite=${satellite}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "time", "text": "时间", "type": "timestamp" },
+            { "selector": "processorLoad", "text": "处理器负载", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "蓄电池荷电状态",
+      "type": "timeseries",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 49 },
+      "fieldConfig": { "defaults": { "unit": "percent", "custom": { "lineWidth": 2, "showPoints": "never" } }, "overrides": [] },
+      "options": { "legend": { "showLegend": false }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "timeseries", "root_selector": "",
+          "url": "/api/telemetry/grafana/series?satellite=${satellite}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "time", "text": "时间", "type": "timestamp" },
+            { "selector": "batterySoc", "text": "电池电量", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "遥测数据速率",
+      "type": "timeseries",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 57 },
+      "fieldConfig": { "defaults": { "unit": "Kbits", "custom": { "lineWidth": 2, "showPoints": "never" } }, "overrides": [] },
+      "options": { "legend": { "showLegend": false }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "timeseries", "root_selector": "",
+          "url": "/api/telemetry/grafana/series?satellite=${satellite}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "time", "text": "时间", "type": "timestamp" },
+            { "selector": "telemetryRate", "text": "数据速率", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "轨道高度",
+      "type": "timeseries",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 57 },
+      "fieldConfig": { "defaults": { "unit": "lengthkm", "custom": { "lineWidth": 2, "showPoints": "never" } }, "overrides": [] },
+      "options": { "legend": { "showLegend": false }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "timeseries", "root_selector": "",
+          "url": "/api/telemetry/grafana/series?satellite=${satellite}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "time", "text": "时间", "type": "timestamp" },
+            { "selector": "altitude", "text": "轨道高度", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "星间通信时延与信号强度",
+      "type": "timeseries",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 65 },
+      "fieldConfig": {
+        "defaults": { "custom": { "lineWidth": 2, "showPoints": "never" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "接收信号强度(dBm)" }, "properties": [{ "id": "custom.axisPlacement", "value": "right" }, { "id": "unit", "value": "dBm" }] },
+          { "matcher": { "id": "byName", "options": "链路时延(ms)" }, "properties": [{ "id": "unit", "value": "ms" }] }
+        ]
+      },
+      "options": { "legend": { "showLegend": true }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "timeseries", "root_selector": "",
+          "url": "/api/telemetry/grafana/series?satellite=${satellite}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "time", "text": "时间", "type": "timestamp" },
+            { "selector": "delay", "text": "链路时延(ms)", "type": "number" },
+            { "selector": "rssi", "text": "接收信号强度(dBm)", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "太阳电池阵输出功率",
+      "type": "timeseries",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 65 },
+      "fieldConfig": { "defaults": { "unit": "watt", "custom": { "lineWidth": 2, "showPoints": "never" } }, "overrides": [] },
+      "options": { "legend": { "showLegend": false }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "timeseries", "root_selector": "",
+          "url": "/api/telemetry/grafana/series?satellite=${satellite}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "time", "text": "时间", "type": "timestamp" },
+            { "selector": "solarPower", "text": "太阳翼功率", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "全量工程值明细（含三轴姿态与推进）",
+      "type": "table",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 73 },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "showHeader": true, "sortBy": [{ "displayName": "时间", "desc": true }] },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "satellite-local" },
+          "refId": "A", "source": "url", "type": "json", "parser": "backend", "format": "table", "root_selector": "",
+          "url": "/api/telemetry/grafana/series?satellite=${satellite}&from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" },
+          "columns": [
+            { "selector": "time", "text": "时间", "type": "timestamp" },
+            { "selector": "roll", "text": "滚转角(°)", "type": "number" },
+            { "selector": "pitch", "text": "俯仰角(°)", "type": "number" },
+            { "selector": "yaw", "text": "偏航角(°)", "type": "number" },
+            { "selector": "pressure1", "text": "推进压力1(MPa)", "type": "number" },
+            { "selector": "propellant", "text": "推进剂(%)", "type": "number" },
+            { "selector": "busVoltage", "text": "母线电压(V)", "type": "number" },
+            { "selector": "batterySoc", "text": "电池电量(%)", "type": "number" },
+            { "selector": "solarPower", "text": "太阳翼(W)", "type": "number" },
+            { "selector": "payloadTemperature", "text": "载荷温度(°C)", "type": "number" },
+            { "selector": "rssi", "text": "信号强度(dBm)", "type": "number" }
+          ]
+        }
+      ]
+    }
+  ]
+}

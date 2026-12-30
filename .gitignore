@@ -1,0 +1,13 @@
+node_modules/
+dist/
+target/
+out/
+platform-data/
+Database/
+*.log
+*.local
+*.mv.db
+*.trace.db
+.idea/
+.vscode/
+*.iml

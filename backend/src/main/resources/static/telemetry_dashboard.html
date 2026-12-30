@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>🛰️ 卫星多通道测控终端</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/element-plus/2.4.4/index.css" rel="stylesheet">
+    <script src="https://cdn.bootcdn.net/ajax/libs/vue/3.3.4/vue.global.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/element-plus/2.4.4/index.full.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+
+    <style>
+        body { margin: 0; padding: 0; background: #0b1120; color: #fff; font-family: 'Consolas', sans-serif; overflow: hidden; }
+
+        /* 布局结构 */
+        #app { display: flex; height: 100vh; flex-direction: column; }
+
+        /* 顶部栏 */
+        .header { height: 60px; background: #1f2937; border-bottom: 2px solid #3b82f6; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; flex-shrink: 0; }
+        .status-badge { padding: 5px 15px; border-radius: 20px; font-size: 14px; font-weight: bold; }
+        .online { background: #10b981; color: white; }
+        .offline { background: #ef4444; color: white; }
+
+        /* 主体内容区 */
+        .main-container { display: flex; flex: 1; overflow: hidden; }
+
+        /* 左侧 APID 导航栏 (新增) */
+        .sidebar { width: 200px; background: #111827; border-right: 1px solid #374151; display: flex; flex-direction: column; padding: 10px; overflow-y: auto; }
+        .nav-title { color: #6b7280; font-size: 12px; margin-bottom: 10px; font-weight: bold; }
+        .apid-btn {
+            padding: 12px; margin-bottom: 8px; background: #1f2937; border-radius: 6px; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center; border: 1px solid transparent; transition: 0.2s;
+        }
+        .apid-btn:hover { background: #374151; }
+        .apid-btn.active { background: #1d4ed8; border-color: #60a5fa; color: white; }
+        .apid-dot { width: 8px; height: 8px; border-radius: 50%; background: #4b5563; }
+        .apid-dot.live { background: #10b981; box-shadow: 0 0 5px #10b981; }
+
+        /* 右侧显示区 */
+        .content-area { flex: 1; display: flex; padding: 20px; gap: 20px; overflow: hidden; }
+        .param-list-panel { flex: 1; background: #111827; border-radius: 8px; padding: 15px; overflow-y: auto; border: 1px solid #374151; }
+        .chart-panel { flex: 2; display: flex; flex-direction: column; gap: 20px; }
+        .chart-box { background: #111827; border-radius: 8px; padding: 15px; flex: 1; border: 1px solid #374151; }
+
+        /* 表格样式 */
+        .param-row { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #374151; cursor: pointer; font-size: 14px; }
+        .param-row:hover { background: #1f2937; }
+        .param-row.active { background: #172554; border-left: 3px solid #3b82f6; }
+        .param-key { color: #9ca3af; }
+        .param-val { color: #60a5fa; font-weight: bold; }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #111827; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div class="header">
+        <div>
+            <h2 style="margin:0">🛰️ Satellite Telemetry Monitor</h2>
+            <div style="color:#9ca3af; font-size: 14px; margin-top: 5px;">
+                当前监控: <span style="color:#60a5fa; font-weight:bold;">{{ currentApid || '未选择' }}</span>
+                <span v-if="currentData._SUBSYSTEM"> | {{ currentData._SUBSYSTEM }}</span>
+            </div>
+        </div>
+        <div>
+            <span :class="['status-badge', isConnected ? 'online' : 'offline']">
+                {{ isConnected ? '🟢 已连接' : '🔴 断开' }}
+            </span>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="nav-title">分系统选择 (APID)</div>
+
+            <div v-for="apid in apidList" :key="apid"
+                 :class="['apid-btn', currentApid === apid ? 'active' : '']"
+                 @click="switchApid(apid)">
+                <span>{{ apid }}</span>
+                <span :class="['apid-dot', hasData(apid) ? 'live' : '']"></span>
+            </div>
+        </div>
+
+        <div class="content-area">
+
+            <div class="param-list-panel">
+                <div style="border-bottom:1px solid #374151; padding-bottom:10px; margin-bottom:10px; font-weight:bold; color:#e5e7eb;">
+                    实时参数 ({{ paramList.length }})
+                </div>
+
+                <div v-if="paramList.length > 0">
+                    <div v-for="(val, key) in currentDisplayData" :key="key"
+                         :class="['param-row', selectedParam === key ? 'active' : '']"
+                         @click="selectParam(key)">
+                        <div class="param-key">{{ key }}</div>
+                        <div class="param-val">{{ formatVal(val) }}</div>
+                    </div>
+                </div>
+                <div v-else style="text-align:center; color:#4b5563; padding-top:50px;">
+                    <div v-if="!currentApid">请在左侧选择 APID</div>
+                    <div v-else>等待 {{ currentApid }} 数据...</div>
+                </div>
+            </div>
+
+            <div class="chart-panel">
+                <div class="chart-box" id="mainChart"></div>
+                <div class="chart-box" style="flex: 0 0 150px; padding: 15px; overflow:hidden; display:flex; flex-direction:column;">
+                    <div style="font-weight:bold; margin-bottom:5px; color:#9ca3af; font-size:14px;">📝 系统日志</div>
+                    <div style="flex:1; overflow-y:auto; font-size: 12px; color: #6b7280; font-family:'Consolas';" id="logBox">
+                        <div v-for="log in logs" :key="log.id">{{ log.msg }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const { createApp, ref, reactive, computed, onMounted } = Vue;
+
+    createApp({
+        setup() {
+            const isConnected = ref(false);
+            const logs = ref([]);
+
+            // 预设的 APID 列表
+            const apidList = ['01A7', '01B3', '01B4', '01B1', '01B2', '01B0', '01A8'];
+
+            // 数据仓库：{ '01B0': { ...data... }, '01B1': { ...data... } }
+            const systemStore = reactive({});
+
+            // 当前选中的 APID
+            const currentApid = ref('01B0'); // 默认选中第一个或空
+
+            // 图表相关
+            const selectedParam = ref('');
+            const chartDataX = [];
+            const chartDataY = [];
+            let chartInstance = null;
+            let ws = null;
+
+            // --- 计算属性 ---
+
+            // 获取当前选中的 APID 的所有数据
+            const currentData = computed(() => {
+                return systemStore[currentApid.value] || {};
+            });
+
+            // 过滤掉内部字段 (_APID, _SUBSYSTEM) 用于列表显示
+            const currentDisplayData = computed(() => {
+                const raw = currentData.value;
+                const filtered = {};
+                for (const key in raw) {
+                    if (!key.startsWith('_')) {
+                        filtered[key] = raw[key];
+                    }
+                }
+                return filtered;
+            });
+
+            const paramList = computed(() => Object.keys(currentDisplayData.value));
+
+            // --- 方法 ---
+
+            const addLog = (text) => {
+                const time = new Date().toLocaleTimeString();
+                logs.value.unshift({ id: Math.random(), msg: `[${time}] ${text}` });
+                if (logs.value.length > 50) logs.value.pop();
+            };
+
+            const formatVal = (val) => {
+                if (typeof val === 'number') return val.toFixed(4);
+                return val;
+            };
+
+            const hasData = (apid) => {
+                return systemStore[apid] !== undefined;
+            };
+
+            // 切换 APID 时的逻辑
+            const switchApid = (apid) => {
+                currentApid.value = apid;
+                selectedParam.value = ''; // 清空选中参数
+                // 清空图表
+                chartDataX.length = 0;
+                chartDataY.length = 0;
+                if (chartInstance) {
+                    chartInstance.setOption({
+                        title: { text: '请选择参数' },
+                        xAxis: { data: [] },
+                        series: [{ data: [] }]
+                    });
+                }
+            };
+
+            // ECharts 初始化
+            const initChart = () => {
+                chartInstance = echarts.init(document.getElementById('mainChart'));
+                chartInstance.setOption({
+                    title: { text: '参数趋势图', textStyle: { color: '#fff' } },
+                    tooltip: { trigger: 'axis' },
+                    grid: { left: '5%', right: '5%', bottom: '10%', top: '15%' },
+                    xAxis: { type: 'category', data: [], axisLabel: { color: '#9ca3af' } },
+                    yAxis: { type: 'value', splitLine: { lineStyle: { color: '#374151' } }, axisLabel: { color: '#9ca3af' }, scale:true },
+                    series: [{ type: 'line', data: [], smooth: true, showSymbol: false, areaStyle: { opacity: 0.1 }, itemStyle: { color: '#3b82f6' } }]
+                });
+                window.addEventListener('resize', () => chartInstance.resize());
+            };
+
+            // 选择参数进行绘图
+            const selectParam = (key) => {
+                selectedParam.value = key;
+                chartDataX.length = 0;
+                chartDataY.length = 0;
+                chartInstance.setOption({
+                    title: { text: `${key} 实时趋势` },
+                    series: [{ data: [] }]
+                });
+            };
+
+            // 更新图表 (在收到新数据时调用)
+            const updateChart = (packet) => {
+                // 只有当收到的数据包属于当前选中的 APID，且包含了当前选中的参数时，才更新图表
+                if (packet._APID === currentApid.value && selectedParam.value) {
+                    const val = packet[selectedParam.value];
+                    if (val !== undefined) {
+                        const now = new Date().toLocaleTimeString();
+                        if (chartDataX.length > 50) {
+                            chartDataX.shift();
+                            chartDataY.shift();
+                        }
+                        chartDataX.push(now);
+                        chartDataY.push(val);
+                        chartInstance.setOption({
+                            xAxis: { data: chartDataX },
+                            series: [{ data: chartDataY }]
+                        });
+                    }
+                }
+            };
+
+            // WebSocket 连接
+            const connectWebSocket = () => {
+                ws = new WebSocket("ws://localhost:8080/ws/telemetry");
+
+                ws.onopen = () => { isConnected.value = true; addLog("WebSocket 连接成功"); };
+                ws.onclose = () => { isConnected.value = false; addLog("连接断开，正在重连..."); setTimeout(connectWebSocket, 3000); };
+
+                ws.onmessage = (event) => {
+                    try {
+                        const packet = JSON.parse(event.data);
+                        const apid = packet._APID;
+
+                        if (apid) {
+                            // 1. 数据分仓：存入对应的 APID 仓库
+                            // Vue 3 的 reactive 对象直接赋值属性即可响应
+                            systemStore[apid] = packet;
+
+                            // 2. 尝试更新图表
+                            updateChart(packet);
+
+                            // 3. 如果是第一次收到这个 APID，且没选中任何系统，自动切过去(可选)
+                            // if (!currentApid.value) currentApid.value = apid;
+                        }
+                    } catch (e) {
+                        console.error("解析失败", e);
+                    }
+                };
+            };
+
+            onMounted(() => {
+                initChart();
+                connectWebSocket();
+            });
+
+            return {
+                isConnected, apidList, currentApid, logs,
+                currentData, currentDisplayData, paramList,
+                selectedParam, selectParam, switchApid, formatVal, hasData
+            };
+        }
+    }).use(ElementPlus).mount('#app');
+</script>
+</body>
+</html>

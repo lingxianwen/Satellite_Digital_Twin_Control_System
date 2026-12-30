@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>卫星数据实时监控看板</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css" />
+    <style>
+        body { background-color: #f0f2f5; font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', Arial, sans-serif; }
+        .dashboard-container { width: 1000px; margin: 30px auto; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 12px 0 rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .data-item { font-size: 18px; margin-bottom: 10px; color: #606266; }
+        .data-value { font-weight: bold; color: #409EFF; font-size: 24px; margin-left: 10px; }
+        .status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: #67C23A; margin-right: 5px; }
+        .header { text-align: center; margin-bottom: 30px; }
+    </style>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+</head>
+<body>
+
+<div id="app" class="dashboard-container">
+    <div class="header">
+        <h1>🛰️ 空间飞行器数字孪生 - 实时数据流测试</h1>
+        <p>当前连接卫星: <b>{{ satId }}</b> | 数据源: InfluxDB + SpringBoot</p>
+    </div>
+
+    <div class="card">
+        <h3><span class="status-dot"></span>实时遥测参数 (每秒刷新)</h3>
+        <div style="display: flex; justify-content: space-around; margin-top: 20px;">
+            <div class="data-item">
+                X 轴坐标: <span class="data-value">{{ formatNum(satelliteData.posX) }}</span> m
+            </div>
+            <div class="data-item">
+                Y 轴坐标: <span class="data-value">{{ formatNum(satelliteData.posY) }}</span> m
+            </div>
+            <div class="data-item">
+                Z 轴坐标: <span class="data-value">{{ formatNum(satelliteData.posZ) }}</span> m
+            </div>
+        </div>
+        <div style="margin-top: 10px; text-align: center; color: #909399;">
+            数据时间戳: {{ formatTime(satelliteData.time) }}
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>📈 X轴坐标变化趋势图</h3>
+        <div id="chart" style="width: 100%; height: 400px;"></div>
+    </div>
+</div>
+
+<script>
+    const { createApp, ref, onMounted } = Vue;
+
+    createApp({
+        setup() {
+            const satId = ref('SAT_TIANHE'); // 你的卫星ID
+            const satelliteData = ref({ posX: 0, posY: 0, posZ: 0, time: null });
+            let chartInstance = null;
+            const xData = []; // 存时间
+            const yData = []; // 存数值
+
+            // 格式化数字，保留2位小数
+            const formatNum = (num) => {
+                return num ? Number(num).toFixed(2) : '0.00';
+            };
+
+            // 格式化时间
+            const formatTime = (timeStr) => {
+                return timeStr ? new Date(timeStr).toLocaleString() : '等待数据...';
+            };
+
+            // 初始化图表
+            const initChart = () => {
+                const chartDom = document.getElementById('chart');
+                chartInstance = echarts.init(chartDom);
+                chartInstance.setOption({
+                    title: { text: '' },
+                    tooltip: { trigger: 'axis' },
+                    xAxis: { type: 'category', data: xData },
+                    yAxis: { type: 'value', scale: true }, // scale:true 让曲线更明显
+                    series: [{ data: yData, type: 'line', smooth: true, itemStyle: { color: '#409EFF' } }]
+                });
+            };
+
+            // 核心功能：去后端拿数据
+            const fetchData = () => {
+                axios.get(`http://localhost:8080/api/cesium/monitor/latest?satId=${satId.value}`)
+                    .then(response => {
+                        const data = response.data;
+                        if (data) {
+                            satelliteData.value = data; // 更新页面数字
+
+                            // 更新图表数据
+                            const nowStr = new Date(data.time).toLocaleTimeString();
+                            if (xData.length > 20) { // 只保留最近20个点
+                                xData.shift();
+                                yData.shift();
+                            }
+                            xData.push(nowStr);
+                            yData.push(data.posX); // 这里演示画 X轴坐标
+
+                            // 刷新图表
+                            chartInstance.setOption({
+                                xAxis: { data: xData },
+                                series: [{ data: yData }]
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error("请求失败，请检查后端是否启动", error);
+                    });
+            };
+
+            onMounted(() => {
+                initChart();
+                // 设置定时器，每 1000 毫秒 (1秒) 执行一次 fetchData
+                setInterval(fetchData, 1000);
+            });
+
+            return { satId, satelliteData, formatNum, formatTime };
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>

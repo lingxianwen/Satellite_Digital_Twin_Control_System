@@ -1,0 +1,16 @@
+apiVersion: 1
+datasources:
+  - name: 卫星本地遥测
+    uid: satellite-local
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    url: $SATELLITE_GRAFANA_DATA_URL
+    editable: false
+    jsonData:
+      auth_method: none
+      allowedHosts:
+        - $SATELLITE_GRAFANA_DATA_URL
+      httpHeaderName1: X-Satellite-Grafana
+    secureJsonData:
+      httpHeaderValue1: $PLATFORM_GRAFANA_TOKEN
+

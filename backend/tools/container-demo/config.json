@@ -1,0 +1,7 @@
+{
+  "service": "satellite-telemetry-console",
+  "mode": "local-container",
+  "telemetry": "LOCAL-01",
+  "readOnly": true,
+  "architecture": "linux/amd64"
+}

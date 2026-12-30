@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: Satellite
+    folder: 卫星遥测
+    type: file
+    disableDeletion: false
+    allowUiUpdates: false
+    options:
+      path: $SATELLITE_GRAFANA_DASHBOARDS
+
